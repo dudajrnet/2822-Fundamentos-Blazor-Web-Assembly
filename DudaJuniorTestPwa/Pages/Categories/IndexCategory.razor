@@ -1,0 +1,66 @@
+@page "/categories"
+@* @inject HttpClient _http *@
+@inject List<Category> _categories
+@inject Category _category
+
+<PageTitle>Categorias</PageTitle>
+
+<h1>Listando Categorias</h1>
+<a href="/category/create" class="btn btn-primary">
+    <i class="oi oi-plus"></i> Criar Categoria
+</a>
+<hr />
+<table class="table">
+    <thead>
+        <tr>
+            <td>Id</td>
+            <td>Título</td>
+            <td>Descrição</td>
+            <td>Alterar</td>
+            <td>Excluir</td>
+        </tr>
+    </thead>
+    <tbody>
+       @if(_categories is null)
+       {
+            <p><em>Loading...</em></p>
+       }
+       else
+       {
+            @foreach(var category in _categories)
+            {
+                <tr>
+                    <td>@category.Id</td>
+                    <td>@category.Title</td>
+                    <td>@category.Description</td>
+                    <td>
+                        <a href="/category/update/@category.Id">
+                            <i class="oi oi-pencil"/>
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/category/delete/@category.Id">
+                            <i class="oi oi-delete"/>
+                        </a>
+                    </td>
+                </tr>
+            }
+       }               
+    </tbody>
+</table>
+
+@code{
+
+    protected override async Task OnInitializedAsync()
+    {
+        //_categories = await _http.GetFromJsonAsync<List<Category>>("v1/categories");
+
+        var client = new RestClient();
+        
+        var request = new RestRequest($"{Configuration.ApiUrl}/v1/categories");
+
+        _categories = await client.GetAsync<List<Category>>(request);
+        
+        _category = new ();
+    }    
+}
