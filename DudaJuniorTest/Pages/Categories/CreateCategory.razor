@@ -1,0 +1,42 @@
+@page "/category/create"
+@inject List<Category> _categories
+@inject Category _category
+@inject NavigationManager _navigation
+
+<h1>Criando uma Categoria</h1>
+<hr />
+<EditForm Model="_category" OnValidSubmit="PostAsync">
+    <DataAnnotationsValidator/>
+    <ValidationSummary/>
+    <div class="mb-3">
+        <label class="form-label">Título</label>
+        <input type="text" class="form-control" @bind-value="_category.Title"/>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Descrição</label>
+        <input type="text" class="form-control" @bind-value="_category.Description"/>
+    </div>     
+    <div class="mb-3">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+    </div>      
+</EditForm>
+  
+@code
+{
+    protected override void OnInitialized()
+    {
+        _category = new ();
+    }
+    private async Task PostAsync()
+    {
+      var client = new RestClient(); 
+      var request = new RestRequest($"{Configuration.ApiUrl}/v1/categories")
+            .AddJsonBody(_category);  
+      var category = await client.PostAsync<Category?>(request);
+        
+      if(category is not null)
+       _categories?.Add(category);
+       _category = new();
+       _navigation.NavigateTo("/categories");       
+    }
+}

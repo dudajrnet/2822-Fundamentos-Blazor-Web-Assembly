@@ -1,0 +1,61 @@
+@page "/category/delete/{Id:int}"
+@inject List<Category> _categories
+@inject Category _category
+@inject NavigationManager _navigation
+
+<h1>Alterando uma categoria</h1>
+<hr />
+<EditForm Model="_category" OnValidSubmit="DeleteCategoryAsync">       
+    <div class="mb-3">
+        <label class="form-label">Título</label>
+        <input type="text" class="form-control" readonly @bind-value="_category.Title"/>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Descrição</label>
+        <input type="text" class="form-control" readonly @bind-value="_category.Description"/>
+    </div>     
+    <div class="mb-3">
+        <button class="btn btn-danger" type="submit">Excluir</button>
+    </div>      
+</EditForm>
+
+@if(!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @_errorMessage
+        </div>
+    }
+  
+@code
+{
+    [Parameter]
+    public int Id {get; set;}    
+    private string _errorMessage {get; set;} = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var client = new RestClient();        
+            var request = new RestRequest($"{Configuration.ApiUrl}/v1/categories");
+            _categories = await client.GetAsync<List<Category>>(request);
+
+            if(_categories is not null)
+            _category = _categories.FirstOrDefault(category => category.Id == Id);
+            else
+                throw new Exception("Categoria não encontrada");            
+        }
+        catch(Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }        
+    }
+    private async Task DeleteCategoryAsync()
+    {
+      var client = new RestClient(); 
+      var request = new RestRequest($"{Configuration.ApiUrl}/v1/categories/{_category.Id}")
+            .AddJsonBody(_category);  
+      var category = await client.DeleteAsync<Category?>(request);
+                       
+       _navigation.NavigateTo("/categories");       
+    }   
+}
